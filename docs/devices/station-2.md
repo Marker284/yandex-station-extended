@@ -38,7 +38,7 @@
 |---|---|---|
 | Root и SSH | работает | [подмена DNS](../start/root.md) |
 | USB Host (OTG) | работает | [USB Host](../recipes/usb-host.md) |
-| AirPlay | работает | [AirPlay 2 одним набором](../recipes/airplay.md#station-2-bundle) |
+| AirPlay | работает | [одним набором](../recipes/airplay.md#station-2-bundle), [через Luna](../recipes/airplay.md#airplay-luna) |
 | Spotify Connect | работает | [Spotify Connect](../recipes/spotify.md) |
 | YouTube Music | нет пакета под модель | — |
 | Плеер как Bluetooth-источник | не проверялось | — |

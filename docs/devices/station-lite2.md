@@ -29,7 +29,7 @@
 |---|---|---|
 | Root и SSH | работает | [сервисный режим](../start/retail-ca.md) |
 | USB Host (OTG) | не проверялось | — |
-| AirPlay | работает | [AirPlay 2](../recipes/airplay.md#lite2) |
+| AirPlay | работает | [через bt-proxy](../recipes/airplay.md#lite2), [через Luna](../recipes/airplay.md#airplay-luna) |
 | Spotify Connect | не проверялось | — |
 | Плеер как Bluetooth-источник | работает | [bt-proxy](../recipes/bt-proxy.md) |
 | Свои звуки | работает | [озвучивание текста](../recipes/sounds.md#native-tts) |
