@@ -181,6 +181,7 @@ nav:
       - Управление голосом алисы: recipes/upravlenie-golosom-alisy.md
       - MidiPult — веб-панель: recipes/midipult.md
       - ГигаЧат на Яндекс Станции 1: recipes/gigachat-na-yandeks-stantsii-1.md
+      - Яндекс Музыка с Full Music: recipes/full-music.md
   - Бэкенд:
       - Бэкенд (Self-hosted): recipes/bekend-self-hosted.md
       - v3rt3p: recipes/v3rt3p.md
