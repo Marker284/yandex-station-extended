@@ -28,6 +28,7 @@
 | [Spotify через Soloist](station-lite-spotify-soloist.md) | официальный Spotify Connect, Алиса поверх музыки, голосом через Quasar Bridge | Станция Лайт (`yandexmicro`) |
 | [Spotify голосом на Станции 1](station1-spotify.md) | Spotify TV и голосовой мост, Free или Premium; установка из AliceBridge или с Windows | проверено на Станции 1, Android 6.0.1 |
 | [SoundCloud голосом на Станции 1](station1-soundcloud.md) | первый трек голосом, пауза и перемотка; установка из AliceBridge | проверено на Станции 1, Android 6.0.1 |
+| [Яндекс Музыка без цензуры с Full Music](full-music.md) | версии треков без цензуры, если есть замена; подсветка в цвет обложки | звук и подсветка — Лайт 2; установка — также Мини 2 и Станция 2 |
 | [YouTube Music](youtube-music.md) | ytm-alice: YouTube Music голосом, из веб-панели и трансляцией с телефона | Лайт 1, Мини 2 |
 | [Debian на Станции 1](station1-debian.md) | Debian 13 со своим ядром Linux 7.3 рядом с Алисой или вместо неё, одной командой; удаление возвращает сток | проверено на Станции 1, прошивка 2.369.5.46 |
 | [ТВ-набор для Станции 1](station1-tv.md) | веб-пульт в браузере телефона, ТВ-лаунчер, YouTube (SmartTube) и VPN (v2rayNG) на HDMI | проверено на Станции 1, Android 6.0.1 |
