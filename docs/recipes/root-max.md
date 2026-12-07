@@ -160,93 +160,25 @@ adb shell rm -f /data/local/tmp/app_tool /data/local/tmp/tool.log
 - Не запускайте процедуру повторно без предварительной перезагрузки устройства.
 - Не используйте исполняемые файлы, собранные под другие версии ядра или устройства.
 
-## Постоянный рут (Требуется подтверждение пробуйте на свой страх и риск) { #permanent-root }
+## Постоянный root { #permanent-root }
 
-В `/odm` можно смонтировать loop ext с своими бинарниками, так как `$PATH` содержит `*/odm/bin*`.
+Репозиторий: **https://github.com/MootComb/station-max**
 
-Примерно так:
+### Установка
 
-```sh
-mount -o loop /data/local/tmp/fs.ext4 /odm
-```
+1. Подготовьте **lite-kit**: скачайте https://github.com/krevetkqqq/lite-kit, распакуйте туда прошивку `yandexstation_2_ota.zip` (из релиза `station-max`) и запустите `./start.sh`. DNS колонки перенаправьте на этот сервер.
+2. Сбросьте колонку
+3. Дождитесь завершения обновления.
+4. Подключитесь к ней по ADB.
+5. Запустите `./start.sh` из репозитория `station-max`.
+6. Выберите пункт 2. После успешного завершения скрипта перезагрузите колонку и запустите пункт 2 ещё раз.
 
-Если заглянуть в раздел `product`, который не проверяется при запуске, можно увидеть:
+> После этого вы получите:
+> - доступ к изменению `/system` и `/vendor`;
+> - root в `adbd`;
+> - отключённые обновления;
+> - корректно работающий SELinux в режиме Enforcing.
 
-```
-app  build.prop  lib  lib64  lost+found  media
-```
+### Откат
 
-Можно поправить `build.prop` или добавить свои приложения в `app` или `priv-app` (предварительно создав каталог).
-
-**При создании новых файлов нужно назначить им правильный контекст SELinux:**
-
-```sh
-chcon -R u:object_r:system_file:s0 /product/"новые файлы"
-```
-
-Также можно попробовать отредактировать build.prop для отключения selinux и запуска adb с root:
-
-```sh
-PROP=/product/build.prop
-BAK=/data/local/tmp/build.prop.bak.$(date +%s)
-
-echo "Backup: $BAK"
-cp "$PROP" "$BAK"
-
-echo "Remount /product rw"
-mount -o remount,rw /product
-
-read -r -d '' BLOCK <<'EOF'
-
-ro.build.type=userdebug
-ro.build.tags=test-keys
-ro.debuggable=1
-ro.force.debuggable=1
-service.adb.root=1
-persist.sys.usb.config=adb
-persist.service.adb.enable=1
-persist.adb.tcp.port=5555
-service.adb.tcp.port=5555
-ro.adb.secure=0
-ro.secure=0
-
-ro.boot.selinux=permissive
-androidboot.selinux=permissive
-ro.build.selinux=0
-persist.sys.selinux=permissive
-EOF
-
-echo "Appending block to $PROP"
-printf '%s\n' "$BLOCK" >> "$PROP"
-
-echo "Sync + remount ro"
-sync
-mount -o remount,ro /product 2>/dev/null || true
-
-echo "Backup at: $BAK"
-echo "Done. Reboot to apply."
-```
-
-Вернуть обратно:
-
-```sh
-PROP=/product/build.prop
-
-BAK=$(ls -1t /data/local/tmp/build.prop.bak.* 2>/dev/null | head -n1)
-
-if [ -z "$BAK" ]; then
-  echo "Backup not found in /data/local/tmp"
-  exit 1
-fi
-
-echo "Restore from: $BAK"
-mount -o remount,rw /product
-
-cp "$BAK" "$PROP"
-
-echo "Sync + remount ro"
-sync
-mount -o remount,ro /product 2>/dev/null || true
-
-echo "Done. Reboot to apply: reboot"
-```
+Полный возврат к стоковому состоянию выполняется тем же `start.sh` через 3 пункт
