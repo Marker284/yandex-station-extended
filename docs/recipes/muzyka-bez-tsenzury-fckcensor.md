@@ -1,239 +1,135 @@
-# Музыка без цензуры (FckCensor)
+# JBL Link Portable (с Алисой)
 
-Плагин [FckCensor](https://github.com/Diramix/FckCensor-YAM) перехватывает воспроизведение треков
-Яндекс Музыки и подменяет зацензуренные версии на оригиналы без вырезанных слов.
+JBL Link Portable с Алисой — портативная колонка на MediaTek и Yocto с systemd.
+Задний USB-C передаёт данные: через него получен root ADB, без вскрытия корпуса.
 
-| Способ | Для каких моделей | Проверено на |
+**Проверено на:** JBL Link Portable с Алисой,
+прошивка `1.80.0.228.3676569159.20251219.`, 4 ноября 2026 года.
+Версия колонки с Google Assistant не проверялась.
+
+ADB, SSH и автозапуск через Fluent Bit проверены также на прошивке 2021 года
+`1.80.0.16.1086317237.20210928` (quasar 3.21), ноябрь 2026. На ней шаги выполнялись
+вручную, `install-ssh.sh` не запускался. Раздел про индикацию проверен на прошивке 2021 года;
+блокировка обновлений через `mount -o bind`, звук и частоты CPU проверены также на
+`1.80.0.228.3676569159.20251219.` в декабре 2026 года.
+
+## Платформа в двух словах { #platform }
+
+| Что | Значение |
+|---|---|
+| SoC | MediaTek, платформа aud8516; модель в device tree — `MT8167` |
+| CPU | Cortex-A35, CPU part `0xd04` |
+| Разрядность | `armv7l`, 32-битные ядро и userspace |
+| ОЗУ | Около 494 МиБ доступно ядру, MemTotal 505584 KiB |
+| Ядро | Linux `4.4.22` |
+| ОС | Yocto «aud Baseline» 11.0.1, `poky-aud-systemd`, systemd 234 |
+| Флеш | NAND Micron, 512 МиБ, UBI/UBIFS |
+| Корень | UBIFS, смонтирован read-only |
+| Данные | `/data` и `/var` — один записываемый том |
+| USB | Задний USB-C; проверен кабель USB-C ↔ USB-C |
+| SSH | Статический ARMv7 Dropbear 2026.94, порт 2222, вход по ключу |
+
+Нужны программы для ARMv7. Сборки под aarch64 на этой прошивке не запускаются.
+
+## Что работает { #features }
+
+| Что | Состояние | Где описано |
 |---|---|---|
-| [Через YAM](#yam) | 64-битные Станции (`aarch64`) | Станция Мини 2, `0.378.1.19.4915899670.20261204.308`, декабрь 2026 |
-| [Напрямую на ARMv7](#jbl) | JBL Link Portable (`armv7l`) | JBL Link Portable, `1.80.0.228.3676569159.20251219.`, декабрь 2026 |
+| Root ADB по USB и сети | работает | [Закрепление ADB](../start/root-jbl-link-portable.md#adb) |
+| SSH по ключу | работает | [Установка SSH](../start/root-jbl-link-portable.md#ssh) |
+| Автозапуск SSH и своих скриптов | работает (при штатном logs.cfg) | [Автозапуск](../start/root-jbl-link-portable.md#autostart) |
+| Блокировка OTA | частично (каталог загрузок и перекрытие скриптов) | [Границы блокировки](../start/root-jbl-link-portable.md#ota), [дополнительные меры](#ota) |
+| Музыка без цензуры (FckCensor) | работает (с патчем под ARMv7) | [FckCensor-YAM](https://github.com/Diramix/FckCensor-YAM) |
+| YouTube Music голосом | работает на прошивке 2021 года с патчем ytm-alice | [ytm-alice на старой прошивке](https://github.com/lemeshovich/jbl-link-portable-hackalice/blob/main/docs/ru/09-ytm-alice-port.md) |
+| Своя LLM голосом Алисы | Quasar Bridge не работает, работает llm-alice | [Своя LLM](../recipes/llm.md#llm-alice) |
+| USB Host, AirPlay, Spotify Connect | не проверялось | — |
+| Свои звуки и стороннее использование микрофонов | частично (вывод ALSA и запись `hw:0,5` работают; микрофон занят) | [Звук](#audio) |
 
-## Через YAM { #yam }
+## Получение root { #root }
 
-### Требования для YAM { #yam-requirements }
+На старте прошивка предоставляет root ADB через USB. Два защищённых маркера в
+постоянных данных сохраняют сетевой доступ после перезагрузки. Полная инструкция:
+[ADB, блокировка OTA и SSH с автозапуском](../start/root-jbl-link-portable.md).
 
-- Колонка с root-доступом и установленным [YAM](packagemanagers.md).
-- Архив плагина со страницы [релизов FckCensor-YAM](https://github.com/Diramix/FckCensor-YAM/releases).
+## Чем отличается от Link Music { #differences }
 
-### Установка через YAM { #yam-install }
+У [Link Music](jbl-link-music.md) используется сервисный Micro-USB под подложкой.
+У Portable проверен внешний USB-C на задней стороне. Доступ через зарядную базу
+не проверялся; колонка подключалась кабелем непосредственно к компьютеру.
 
-1. Откройте веб-панель YAM в браузере на порту 8099.
-2. Перейдите в настройки и включите параметр `allow_plugin_binaries`. Без него менеджер вернёт
-   ошибку 400 при установке плагина с бинарными файлами.
-3. Откройте вкладку установки плагинов, загрузите архив `.yap` и дождитесь запуска службы.
+Здесь нет каталога `/etc/init.d`, а корень защищён от записи. Автозапуск через
+Buildroot-скрипты других Станций не подходит. Проверенный способ использует
+штатный сборщик логов и собственные файлы в `/data`, корень не изменяется.
 
-### Проверка на YAM { #yam-verify }
+## Обновления { #ota }
 
-Запустите голосом трек из базы замен и проверьте лог хука по SSH:
+Кроме каталога загрузок `/bkupgrade` обновление запускают два скрипта:
+`/system/vendor/quasar/device_ota_update.sh` и `/system/vendor/quasar/a01localupdate`.
+Корень защищён от записи, поэтому их можно только перекрыть: `mount -o bind /bin/true` поверх
+каждого файла при каждой загрузке. Проверено на прошивке 2021 года и на
+`1.80.0.228.3676569159.20251219.` (декабрь 2026): после перезагрузки оба монтирования на месте.
+Хук автозапуска и способ отката —
+в [описании защиты от обновлений](https://github.com/lemeshovich/jbl-link-portable-hackalice/blob/main/docs/ru/04-ota-protection.md).
 
-```sh
-tail -f /tmp/fckcensor/hook.log
-```
+## Частоты CPU { #cpufreq }
 
-При срабатывании в логе появится строка вида `replaced track <ID>`.
-
-### Откат в YAM { #yam-rollback }
-
-Удалите плагин FckCensor в веб-панели YAM и перезагрузите колонку.
-
-## На JBL Link Portable { #jbl }
-
-Готовый архив YAM для этой модели не подходит: система 32-битная, корень защищён от записи,
-а менеджера пакетов нет. Бинарник и хук собираются отдельно с патчем под 32-битный ptrace
-и особенности штатной библиотеки GStreamer.
-
-### Требования для JBL { #jbl-requirements }
-
-- JBL Link Portable с настроенным [SSH и автозапуском](../start/root-jbl-link-portable.md).
-- Около 6 МБ свободного места в разделе данных (или около 2 МБ при сжатии бинарника через UPX).
-- На компьютере: Go, Clang с линковщиком lld и Git.
-
-### Сборка для JBL { #jbl-build }
-
-1. Клонируйте исходники плагина:
-
-    ```sh
-    git clone https://github.com/Diramix/FckCensor-YAM.git
-    cd FckCensor-YAM
-    ```
-
-2. В файле `cmd/fckcensor/inject.go` замените функцию `registers`. На 32-битном ARM поле длины
-   вектора имеет тип `uint32`, а старому ядру 4.4.22 нужен запасной вызов PTRACE_GETREGS
-   и PTRACE_SETREGS:
-
-    ```go
-    func registers(pid int, request uintptr, r *armRegisters) error {
-    	iov := syscall.Iovec{Base: (*byte)(unsafe.Pointer(r)), Len: uint32(unsafe.Sizeof(*r))}
-    	if err := ptrace(request, pid, 1, uintptr(unsafe.Pointer(&iov))); err != nil {
-    		legacy := uintptr(12)
-    		if request == 0x4205 {
-    			legacy = 13
-    		}
-    		return ptrace(legacy, pid, 0, uintptr(unsafe.Pointer(r)))
-    	}
-    	if iov.Len != 72 {
-    		return fmt.Errorf("expected ARM32 registers, received %d bytes", iov.Len)
-    	}
-    	return nil
-    }
-    ```
-
-3. В файле `native/hook.c` внесите три правки для прошивки 2025 года:
-    - Удалите объявление и вызов `g_error_free` в функции перехвата и передавайте ноль
-      четвёртым аргументом в `parse_full(replacement, 0, 0, 0)`.
-    - В функции разбора идентификатора трека ищите расширение после точки, потому что на JBL
-      ссылка заканчивается на `/2.mp3`, а не на `/mp3`:
-
-        ```c
-        const char *ext = format;
-        while (ext < end && *ext != '.') ext++;
-        if (ext < end && *ext == '.') ext++;
-        else ext = format;
-        if (format <= url || (strncmp(ext, "aac", 3) && strncmp(ext, "mp3", 3) && strncmp(ext, "opus", 4) && strncmp(ext, "flac", 4))) return 0;
-        ```
-
-    - В конструкторе добавьте поиск скрытого `gst_parse_launch` по смещению от экспортируемого
-      метода инициализации пайплайна. В прошивке `1.80.0.228.3676569159.20251219.` адреса
-      в библиотеке `libquasar_gstreamer.so` равны `0x3eaf18` и `0x1e5dc4`:
-
-        ```c
-        if (!symbol) {
-            void *init_pipe = dlsym(library_handle, "_ZN6quasar9gstreamer20GstreamerAudioPlayer12initPipelineERKNSt4__y112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE");
-            if (init_pipe) {
-                symbol = (void *)((((uintptr_t)init_pipe & ~1U) - 0x1e5dc4U + 0x3eaf18U) | 1U);
-            }
-        }
-        ```
-
-4. Соберите бинарник и библиотеку хука под 32-битный ARM:
-
-    === "Linux и macOS"
-
-        ```sh
-        CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 \
-          go build -trimpath -gcflags=all=-l -ldflags="-s -w -buildid=" \
-          -o fckcensor ./cmd/fckcensor
-
-        clang --target=armv7-linux-gnueabihf -mthumb -Os -fPIC \
-          -ffunction-sections -fdata-sections -shared -nostdlib \
-          -fuse-ld=lld -fomit-frame-pointer \
-          -Wl,--gc-sections,-s,-soname,libfckcensor.so \
-          -o libfckcensor.so native/hook.c
-        ```
-
-    === "Windows (PowerShell)"
-
-        ```powershell
-        $env:CGO_ENABLED = "0"
-        $env:GOOS = "linux"
-        $env:GOARCH = "arm"
-        $env:GOARM = "7"
-        go build -trimpath -gcflags=all=-l -ldflags="-s -w -buildid=" -o fckcensor ./cmd/fckcensor
-
-        clang --target=armv7-linux-gnueabihf -mthumb -Os -fPIC `
-          -ffunction-sections -fdata-sections -shared -nostdlib `
-          -fuse-ld=lld -fomit-frame-pointer `
-          -Wl,--gc-sections,-s,-soname,libfckcensor.so `
-          -o libfckcensor.so native/hook.c
-        ```
-
-### Установка на JBL { #jbl-install }
-
-1. Создайте на колонке каталоги `/data/fckcensor/bin` и `/data/fckcensor/lib` и скопируйте
-   туда собранные бинарник и библиотеку.
-2. Создайте скрипт запуска `/data/fckcensor/service.sh`:
-
-    ```sh
-    #!/bin/sh
-    set -eu
-    DIR=/data/fckcensor
-    PIDFILE=/run/fckcensor.pid
-    LOG=/tmp/fckcensor/service.log
-    mkdir -p /tmp/fckcensor
-    if [ -f /system/vendor/quasar/ca-certificates.crt ]; then
-      export SSL_CERT_FILE=/system/vendor/quasar/ca-certificates.crt
-    fi
-    start() {
-      if [ -s "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
-        return 0
-      fi
-      nohup "$DIR/bin/fckcensor" -library "$DIR/lib/libfckcensor.so" >> "$LOG" 2>&1 < /dev/null &
-      echo "$!" > "$PIDFILE"
-    }
-    stop() {
-      if [ -s "$PIDFILE" ]; then
-        kill "$(cat "$PIDFILE")" 2>/dev/null || true
-        rm -f "$PIDFILE"
-      fi
-      killall fckcensor 2>/dev/null || true
-    }
-    case "${1:-start}" in
-      start) start ;;
-      stop) stop ;;
-      restart) stop; sleep 1; start ;;
-    esac
-    ```
-
-3. Выдайте права на выполнение, добавьте хук автозапуска и защитите файлы от сброса:
-
-    ```sh
-    chmod 755 /data/fckcensor/bin/fckcensor /data/fckcensor/service.sh
-    chmod 644 /data/fckcensor/lib/libfckcensor.so
-    chattr -i /data/jbl-autostart/hooks.d
-    cat << 'EOF' > /data/jbl-autostart/hooks.d/20-fckcensor.sh
-    #!/bin/sh
-    exec /data/fckcensor/service.sh start
-    EOF
-    chmod 700 /data/jbl-autostart/hooks.d/20-fckcensor.sh
-    chattr -R +i /data/fckcensor
-    chattr +i /data/jbl-autostart/hooks.d/20-fckcensor.sh
-    chattr +i /data/jbl-autostart/hooks.d
-    ```
-
-4. Запустите службу:
-
-    ```sh
-    /data/fckcensor/service.sh start
-    ```
-
-### Проверка на JBL { #jbl-verify }
-
-Откройте оба лога по SSH и включите трек с цензурой:
+В штатной прошивке `1.80.0.228.3676569159.20251219.` (декабрь 2026) активен регулятор
+`powersave`, который фиксирует частоту ядер на `1040000` кГц. Переключение на `interactive`
+с верхней границей `1300000` кГц через хук автозапуска работает и сохраняется после
+перезагрузки; термоконтроль ограничивает длительную нагрузку на уровне `1196000` кГц:
 
 ```sh
-cat /tmp/fckcensor/service.log
-cat /tmp/fckcensor/hook.log
+#!/bin/sh
+echo 1300000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+echo interactive > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
 ```
 
-В логе службы отобразится число загруженных треков и успешный инжект, а в логе хука появится
-строка вида `replaced track <ID>`.
+## Индикация { #led }
 
-### Откат на JBL { #jbl-rollback }
+В sysfs есть `power-white`, `red`, `white1`–`white5` и `wifi`. `white1`–`white5` —
+это индикатор заряда на задней стороне, а не кольцо спереди.
 
-Остановите службу, снимите защиту с файлов и удалите каталог:
+Передним кольцом (фиолетовое, когда Алиса слушает, бегущее, когда думает, синее при
+Bluetooth, красное при выключенных микрофонах) управляет сам `maind` через `/dev/i2c-led`
+и держит устройство открытым. Протокол неизвестен, команды для кольца в IPC квазара нет.
 
-```sh
-/data/fckcensor/service.sh stop
-chattr -i /data/jbl-autostart/hooks.d
-chattr -i /data/jbl-autostart/hooks.d/20-fckcensor.sh
-rm -f /data/jbl-autostart/hooks.d/20-fckcensor.sh
-chattr +i /data/jbl-autostart/hooks.d
-chattr -R -i /data/fckcensor
-rm -rf /data/fckcensor
-```
+## Звук { #audio }
 
-После удаления перезагрузите колонку, чтобы выгрузить библиотеку хука из процесса `mediad`.
+В прошивке есть ALSA, `aplay`, `arecord` и `amixer`. Штатный звуковой тракт
+использует обработчики Harman. Их наличие не подтверждает совместимость
+готовых пакетов AirPlay или стороннего голосового помощника.
 
-## Ограничения { #limits }
+| Что | Значение |
+|---|---|
+| Голос Алисы | PCM `default` → softvol `ShadowMaster` (numid 120) → `dmixer` |
+| Bluetooth | PCM `hmpp` — обработка Harman, через неё звучит настроенный бас |
+| Кнопки громкости | двигают `Master` (numid 128) и `ShadowMaster`, 0–999 |
+| Усиление кодека | `HW Gain1 Volume` (numid 7), в норме `524288`; выставляет `linkplay.service` при старте |
+| Запись микрофонов | `hw:0,1`, `S32_LE`, 16 кГц, 2 канала; занят `maind` |
+| Запись того, что играет колонка | `hw:0,5` (AWB_Record) |
+| Декодеры GStreamer | MP3 через libmad; AAC и разбора MP4 нет |
 
-- Смещения в хуке для JBL Link Portable привязаны к прошивке `1.80.0.228.3676569159.20251219.`;
-  на других версиях их нужно пересчитать по библиотеке `libquasar_gstreamer.so`.
-- Заменяются только треки из базы проекта FckCensor; для загрузки списка нужен выход в интернет.
-- Защита флагом `chattr +i` сохраняет файлы в разделе данных при сбросе кнопкой Mute.
+На прошивке `1.80.0.228.3676569159.20251219.` (декабрь 2026) вывод через `aplay -D default`
+работает и сразу проходит через обработку Harman (`hmpp`, Product ID 21): в `/etc/asound.conf`
+цепочка идёт `default` → `ShadowMaster` (`numid=120`) → `asymed` → `hmpp` → `ch2route` →
+`dmixer` → `hw:0,0`. Вывод в обход Harman DSP работает через `aplay -D plug:dmixer`.
+`HW Gain1 Volume` (`numid=7`) держится на `524288`, запись воспроизводимого звука через
+`arecord -D hw:0,5 -f S16_LE -r 48000 -c 2` работает, микрофоны (`hw:0,1`) заняты `maind`.
 
-## Как это работает { #how }
+!!! warning "`amixer sget Master` после загрузки глушит колонку"
+    На только что загруженной колонке `amixer -c0 sget Master` или `sset Master` сбрасывает
+    `HW Gain1 Volume` до `64`, и колонка почти замолкает, Алиса тоже. Вернуть усиление через
+    `amixer cset` нельзя, помогает только `systemctl restart linkplay.service`. После такого
+    перезапуска та же команда уже ничего не ломает, поэтому проблема легко прячется.
+    Обращение к элементу напрямую безопасно: `amixer -c0 cget numid=128`,
+    `amixer -c0 cset numid=128 500,500`. Проверено на прошивке 2021 года.
 
-Демон скачивает базу соответствий треков, ждёт запуска процесса воспроизведения и через ptrace
-подгружает в него библиотеку хука. Библиотека перехватывает вызов `gst_parse_launch` в GStreamer,
-извлекает идентификатор трека из ссылки и при наличии оригинала подставляет альтернативный поток
-в `gst_parse_launch_full`.
+Подробнее про ALSA, свой выход через обработку Harman и зависшие подключения к `dmix` —
+в [описании звука](https://github.com/lemeshovich/jbl-link-portable-hackalice/blob/main/docs/ru/07-audio.md).
+
+## Что ещё проверить { #todo }
+
+- Автозапуск при отключённом режиме логирования и без подключения к сети.
+- USB Host и протокол переднего кольца через `/dev/i2c-led`.
+
+Есть дополнительные проверки — [дополните страницу](../contributing.md).
