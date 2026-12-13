@@ -43,6 +43,7 @@
 | Root и SSH | работает | [сервисный режим](../start/retail-ca-mini3.md) |
 | USB Host (OTG) | не проверялось | — |
 | AirPlay | работает | [AirPlay](../recipes/airplay.md) |
+| Звук с ПК по Wi-Fi | работает с задержкой | [Windows 11 и VB-CABLE](../recipes/windows-audio-mini3.md) |
 | Spotify Connect | не проверялось | — |
 | Плеер как Bluetooth-источник | не проверялось | — |
 | Свои звуки | работает (`aplay`) | [Звук](#audio) |
