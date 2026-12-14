@@ -64,6 +64,35 @@ Amlogic AXG + Buildroot + quasar, поэтому приёмы доступа/п�
   бинарном Protobuf `b"AAPI"` для Алисы Про) облако распознаёт устройство как
   «Центр умного дома „Яндекс Хаб“» и отдаёт как текстовые ответы, так и синтез речи (TTS).
 
+## Алиса через UniProxy
+
+Сервер Яндекса (`wss://uniproxy.alice.yandex.net/uni.ws`) принимает `device_model: "Saturn"` как устройство с Алисой при `app_id: "aliced"` и отдаёт как текстовые ответы (включая режим Алиса Про), так и TTS-озвучку.
+
+Как повторить:
+
+1. На устройстве по SSH достать `oauth_token` из памяти процесса `maind --platformd` (`account_storage.dat` зашифрован, но в RAM токен лежит открыто):
+
+   ```sh
+   python3 -c '
+   import os, re
+   pid = next(p for p in os.listdir("/proc") if p.isdigit() and "--platformd" in open(f"/proc/{p}/cmdline", "rb").read().decode("utf-8", "ignore"))
+   mem = open(f"/proc/{pid}/mem", "rb")
+   for l in open(f"/proc/{pid}/maps"):
+       s = l.split()
+       if len(s) < 2 or "r" not in s[1] or "w" not in s[1]: continue
+       a, b = [int(x, 16) for x in s[0].split("-")]
+       if b - a > 50*1024*1024: continue
+       try:
+           mem.seek(a)
+           for m in re.findall(b"y0_[A-Za-z0-9_-]{30,120}", mem.read(b - a)):
+               print(m.decode())
+       except Exception: pass
+   '
+   ```
+
+2. Взять `aliced.apiKey` из `/system/vendor/quasar/quasar.cfg` и `id` из `/data/quasar/gsdkTokens.json`.
+3. Передать эти данные в клиент, который ходит на `wss://uniproxy.alice.yandex.net/uni.ws` с `device_model: "Saturn"` и `app_id: "aliced"` (например, [alice_cli](https://github.com/koteey/alice_cli): заполнить `alice_config.json` или прогнать `fetch_config.bat` / `fetch_config.sh`, затем запустить `python alice_cli.py --pro --play`).
+
 ## Разделы флеша { #partitions }
 
 ```text
