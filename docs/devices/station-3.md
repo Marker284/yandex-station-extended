@@ -1,5 +1,9 @@
 # Станция 3 (Orion)
 
+!!! info ""
+    Текст на странице сгенерирован в основном с помощью ИИ, идёт работа над переписыванием
+    статей руками.
+
 Розничное имя — **Яндекс Станция 3**; кодовое имя — **Orion** (device-tree
 `Yandex Orion PVT`, `yandex,orion-pvt` / `yandex,orion`, **`amlogic, a5`**,
 `amlogic-dt-id = "a5_orion_pvt"`). В mDNS — `platform=orion`.
