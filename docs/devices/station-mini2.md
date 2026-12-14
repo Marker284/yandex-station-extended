@@ -34,7 +34,7 @@ RTC и выход на наушники.
 |---|---|---|
 | Root и SSH | работает | [подмена DNS](../start/root.md) |
 | USB Host (OTG) | не проверялось | — |
-| AirPlay | не проверялось | — |
+| AirPlay | работает | [Station-airplay с Luna](../recipes/airplay.md#airplay-luna) |
 | Spotify Connect | не проверялось | — |
 | Плеер как Bluetooth-источник | не проверялось | — |
 | Свои звуки | не проверялось | — |
