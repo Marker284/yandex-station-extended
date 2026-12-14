@@ -1,7 +1,7 @@
 # AirPlay (Shairport Sync)
 
 !!! info "Совместимо с устройством "Яндекс Станция 2""
-    Проверенно пользователем Ananas
+    Проверенно пользователем [Ananas](https://github.com/Ananas-channel)
 
 
 
