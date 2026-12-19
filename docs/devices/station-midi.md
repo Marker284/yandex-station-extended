@@ -25,7 +25,8 @@
 | ISA | ARMv8.2 (atomics, fphp, asimdhp, asimddp, lrcpc, dcpop) |
 | ОЗУ | **~980 МБ** (MemTotal 997788 kB; в DT `memory` = `0x3F800000`) |
 | Ядро | Linux **5.4.180** aarch64, Linaro GCC 6.3.1 |
-| Userspace | Buildroot **2023.11.1** (заметно новее, чем у AXG-моделей); на [factory-6](#factory-6) — 2020.02.1 |
+| Userspace | Buildroot **2023.11.1** (новее, чем у AXG-моделей); на [factory-6](#factory-6) — 2020.02.1,
+на [factory-7](#factory-7) — не проверялось |
 | Хранилище | **eMMC** HS400, 8 бит (MTD пуст, UBI не используется), см. [разделы](#partitions) |
 | NPU | **Vivante VIPNano-Q** (`galcore`) — нейроускоритель; GPU нет |
 | DSP | **Cadence HiFi4** (`hifi4dsp`) @ 800 МГц + аппаратный VAD |
@@ -43,6 +44,7 @@
 | снимок 1 | 3.21 (`0.369.1.46.4778262955.20261013`) | 20261013 | — |
 | снимок 2 | `0.369.1.50.4794663100.20261021.160` | 21.10.2026 | `01.01.261021.115421` |
 | [factory-6](#factory-6) | `0.6.1.40.1928882720.20230914.factory-6` | 14.09.2023 | `01.01.230914.220025` |
+| [factory-7](#factory-7) | `0.7.1.24.2409336217.20240626.factory-7` | 26.06.2024 | — |
 
 ## Что работает { #features }
 
@@ -374,6 +376,46 @@ chattr +i /data/quasar_activate_adb_quasmodrom /data/quasar_activate_network_adb
 - Включение ADB конфигом тоже перестаёт срабатывать (`touch` по неизменяемому файлу). На работу
   это не влияет: `adbd` уже запущен при загрузке.
 - Вернуть: `chattr -i` для тех же файлов.
+
+## Заводская прошивка factory-7 { #factory-7 }
+
+**Проверено на:** Станция Миди с `0.7.1.24.2409336217.20240626.factory-7`, колонка с завода
+не обновлялась (19 декабря 2026). Root — [подменой DNS](../start/root.md), дальше
+[SSH и отключение обновлений](../start/ssh.md). Ядро `5.4.180`, aarch64. Отличия от
+сборок `0.369` — те же, что у [factory-6](#factory-6); ниже только то, что наблюдалось.
+
+Задачи в `/system/vendor/quasar/launch.json`: `updatesd`, `wifid`, `mediad`, `telemetry`,
+`maind` (`--cucumber`), `fluent-bitd`, `fluent-bit`, `calld`, `begemot`, `bulbik`. Роли
+`--platformd` нет, поэтому `yandex-noupdate.sh` подменяет ключ и глушит
+`device_ota_update.sh`, а правку `launch.json` отбраковывает: `status` показывает
+`updatesd ПРИСУТСТВУЕТ`.
+
+Блок `updatesd` убран вручную — он первый в `tasks`; изменённый файл сверен с оригиналом
+JSON-парсером на ПК и только потом записан. После выключения и включения питания
+`maind --updatesd` не стартует, остальные девять задач работают, правки `/system/vendor/quasar`
+сохраняются. Голосовой помощник после этой правки не проверялся.
+
+### ADB после перезагрузки { #factory-7-adb }
+
+`adb_options.inc` читает маркеры в корне `/data`: `/data/quasar_activate_adb_quasmodrom` и
+`/data/quasar_activate_network_adb` — как у [factory-6](#factory-6-adb). Файлы
+`/data/quasar/activate_*` после настройки тоже существуют (права `666`), но эта сборка их
+не читает. При загрузке `activate_adb.sh` пишет `Deactivate adb by quasmodrom config`
+и затем `Activation file … exist. adb still activated`: с `chattr +i` на
+`/data/quasar_activate_*` ADB остаётся доступным после перезагрузки (проверено выключением
+питания).
+
+### SSH { #factory-7-ssh }
+
+Dropbear из `contrib/bin` (armhf, в ядре `CONFIG_COMPAT=y`) работает, вход с пустым паролем
+`root`. Автозапуск `/etc/init.d/S99zdropbear` срабатывает при загрузке раньше подключения
+к Wi-Fi (в наблюдении — примерно за 30 секунд до него).
+
+### Настройка: «нет доступа к интернету» { #factory-7-no-internet }
+
+При первом подключении колонка циклично переподключалась к Wi-Fi, приложение жаловалось на
+отсутствие интернета: проверка связи `generate_204` получала от сервера `308` вместо `204`.
+Лечение — в таблице [«Если не получилось»](../start/root.md#if-fail).
 
 ## Что ещё проверить { #todo }
 
