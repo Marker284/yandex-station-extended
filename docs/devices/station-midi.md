@@ -1,5 +1,9 @@
 # Станция Миди
 
+!!! info ""
+    Текст на странице сгенерирован в основном с помощью ИИ, идёт работа над переписыванием
+    статей руками.
+
 Розничное имя — **Яндекс Станция Миди**; кодовое имя — **Cucumber** (device-tree
 `Yandex Cucumber DVT2`, `yandex,cucumber-dvt2` / `yandex,cucumber`, **`amlogic, a5`**,
 `amlogic-dt-id = "a5_cucumber_dvt2"`).
