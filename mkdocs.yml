@@ -182,10 +182,12 @@ nav:
       - MidiPult — веб-панель: recipes/midipult.md
       - ГигаЧат на Яндекс Станции 1: recipes/gigachat-na-yandeks-stantsii-1.md
       - Яндекс Музыка без цензуры с Full Music: recipes/full-music.md
+      - YaJarvis (ИИ-ассистент и умный дом): recipes/yajarvis.md
   - Бэкенд:
       - Бэкенд (Self-hosted): recipes/bekend-self-hosted.md
       - v3rt3p: recipes/v3rt3p.md
       - quasard: recipes/quasard.md
+      - Алиса на ПК через UniProxy: recipes/uniproxy-pc-client.md
   - Устройства:
       - devices/index.md
       - Станция Лайт (Micro): devices/station-lite.md
