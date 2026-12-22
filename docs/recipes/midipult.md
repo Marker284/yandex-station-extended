@@ -141,6 +141,21 @@ APK ставится отдельно и не входит в архив пан�
   приложения нужны HTTPS и service worker.
 - Ключи LLM, VPN и чаты хранятся в `/data/mypult` с правами `600`.
 
+### Подтверждение на factory-9 { #factory-9 }
+
+Дополнительно проверено на `0.9.1.14.2629069308.20241018.factory-9`:
+Entware → Luna `0.2.39` → MidiPult `0.9.0` установились и поднимаются
+после перезагрузки. `status.py` возвращает `luna:true`, `tts:true`, `websocket:true`.
+
+Особенности этой сборки:
+
+- userspace AArch64/glibc 2.30, но ядро поддерживает `CONFIG_COMPAT=y`;
+- для `opkg` может понадобиться отдельный статический musl `curl` в `/opt/bin/curl`;
+- `websocket-client` ставится через pip (`get-pip.py`, если pip нет);
+- `glagol:false` — облачный аккаунт не восстановлен; панель и TTS работают;
+- пользователя `unbound` нет, поэтому нужна
+  [правка resolver](../start/offline-midi-factory9.md).
+
 ## Откат { #rollback }
 
 Установщик кладёт скрипт удаления в `/data/mypult/uninstall.sh`.

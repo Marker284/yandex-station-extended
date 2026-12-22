@@ -375,6 +375,35 @@ chattr +i /data/quasar_activate_adb_quasmodrom /data/quasar_activate_network_adb
   это не влияет: `adbd` уже запущен при загрузке.
 - Вернуть: `chattr -i` для тех же файлов.
 
+## Заводская прошивка factory-9 { #factory-9 }
+
+**Проверено на:** `0.9.1.14.2629069308.20241018.factory-9`, YNDX-00054.
+Root и полная первичная активация получены **полностью офлайн**, без обращений
+к настоящему облаку и без OTA. Подробный маршрут и протокол —
+[factory-9: полностью офлайн root](../start/offline-midi-factory9.md).
+
+| Что | Результат |
+|---|---|
+| Userspace | Buildroot `2020.02.1`, AArch64, glibc 2.30 |
+| Ядро | Linux 5.4.180, `CONFIG_COMPAT=y` |
+| Root ADB | `uid=0` после локальных `/uni.ws`, `/token`, `/register`,
+`/get_sync_info` |
+| Маркеры ADB | `/data/quasar_activate_adb_quasmodrom`,
+`/data/quasar_activate_network_adb` |
+| SSH | Dropbear на `:2222`, только по ключу, переживает перезагрузку |
+| OTA | `yandex-noupdate.sh` подменяет ключ и заглушку,
+убирает `updatesd` |
+| Entware / Luna / MidiPult | работают; Luna `0.2.39`, MidiPult `0.9.0` |
+
+Особенность: пользователя `unbound` нет, поэтому resolver падает:
+`user 'unbound' does not exist`.
+Правим генераторы `/etc/init.d/S70unbound` и
+`/lib/dhcpcd/dhcpcd-hooks/21-unbound.conf` —
+[подробнее](../start/offline-midi-factory9.md#unbound-factory-9).
+
+`glagol:false` после офлайн-активации — облачный аккаунт не восстановлен,
+а не поломка панели или TTS.
+
 ## Что ещё проверить { #todo }
 
 - Формат кадра LED-framebuffer'ов и анимаций сегментов циферблата.
