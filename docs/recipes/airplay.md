@@ -1,19 +1,18 @@
 # AirPlay (Shairport Sync)
 
-!!! info ""
-    Текст на странице сгенерирован в основном с помощью ИИ, идёт работа над переписыванием
-    статей руками.
+!!! info "Совместимо с устройствами Яндекс"
+    Станция 2: Проверенно [Ananas](https://github.com/Ananas-channel)
 
-!!! info "Совместимо с устройством "Яндекс Станция 2""
-    Проверенно пользователем [Ananas](https://github.com/Ananas-channel)
+    Станция Миди: Проверено [iamnovye](https://github.com/iamnovye)
 
 
 
-Станция как приёмник **AirPlay 2** для iPhone, iPad и Mac. Выберите способ для своей модели.
+Станция как приёмник **AirPlay 2** для iPhone, iPad и Mac. Выберите способ для своей модели:
 
 | Колонка | Что делаем |
 |---|---|
 | Любая Linux-станция (Лайт, Лайт 2, Мини 1–3, Миди, Станция 2, Стрит, Станция 3) | [лёгкий приёмник Station AirPlay, ничего не меняет в станции](#station-airplay) |
+| Станция Миди (cucumber), ручная сборка | [набор на Entware с граблями под 4-канальный динамик](#station-midi) |
 | Мини 3 с уже установленным пакетом `/data/shairport` | [чиним две известные проблемы скриптом](#fix) |
 | Лайт 2 (Plum) | [своя сборка, AirPlay виден Алисе как Bluetooth-телефон](#lite2) |
 | Станция 2 | [готовый набор из исходников](#station-2-bundle) |
@@ -114,6 +113,130 @@ station-airplay-service enable    # снова включить
 к одной Wi-Fi-сети и роутер не изолирует клиентов. Если станция пропадает через
 несколько минут, смотрите раздел про [IGMP snooping](../internals/gotchas.md#igmp).
 Журнал работы: `/data/yam/var/skrashevich.station-airplay/receiver.log`.
+
+## Станция Миди: AirPlay 2 на Entware вручную { #station-midi }
+
+!!! warning "Не путать со Станцией 2"
+    Станция Миди — это `cucumber` (в системе `Yandex Cucumber DVT2`), отдельная
+    модель. Кодовое имя `yandexmidi` носит **Станция 2** — это другая колонка,
+    её набор [ниже](#station-2-bundle).
+
+**Проверено на Станции Миди (`cucumber`, Amlogic A5, aarch64, ядро 5.4.180,
+звуковая карта AML-AUGESOUND):** из Entware — `shairport-sync-openssl 4.3.6-5`
+(AirPlay 2), `nqptp 1.2.4-1`, `avahi-dbus-daemon 0.9_rc5-1`, `dbus 1.16.2-4`,
+`libsoxr 0.1.3-3`. Приём и воспроизведение с iPhone, автозапуск — перезагрузкой.
+PTP-синхронизация подтверждена `tcpdump` (unicast на портах 319/320).
+
+Это ручной рецепт на Entware. Если нужен приёмник «поставил и забыл», лучше
+[Station AirPlay](#station-airplay) — он проще и ничего не меняет в станции.
+Секция ниже — для тех, кто собирает стек сам: здесь собраны грабли, специфичные
+именно для Миди.
+
+### Схема { #station-midi-scheme }
+
+Пакеты ставятся из Entware (`opkg install shairport-sync-openssl nqptp
+avahi-dbus-daemon dbus alsa-utils`).
+
+**Порядок запуска**: dbus → avahi → nqptp →
+shairport-sync. mDNS — через avahi. Автозапуск — скрипт `airplay.sh`, вызываемый
+из `/etc/init.d/S98airplay` (прошивка исполняет `S*` из `/etc/init.d`, а не из
+`/opt/etc/init.d`)
+
+### Конфиги { #station-midi-config }
+
+`/opt/etc/shairport-sync.conf`:
+
+```text
+general = {
+    name = "Bedroom Speaker";
+    interpolation = "soxr";
+    airplay_device_id = 0xAABBCCDDEEFFL;   // MAC wlan0 без двоеточий, с 0x и L
+    // mixer_control_name НЕ задаём — программная громкость, см. «Грабли»
+};
+alsa = {
+    output_device = "airplay4";   // маршрут 4→2 из asound.conf ниже
+    output_backend = "alsa";
+};
+```
+
+`/opt/etc/asound.conf` — динамик Миди четырёхканальный, поэтому обычный stereo
+доходит только до низкочастотных и звучит глухо. Раскидываем L/R на оба
+излучателя каждой стороны:
+
+```text
+pcm.airplay4 {
+    type plug
+    slave.pcm "route4ch"
+}
+pcm.route4ch {
+    type route
+    slave { pcm "hw:0,0"; channels 4 }
+    ttable.0.0 1    # L → НЧ левый
+    ttable.1.1 1    # R → НЧ правый
+    ttable.0.2 1    # L → ВЧ левый
+    ttable.1.3 1    # R → ВЧ правый
+}
+```
+
+`/opt/etc/avahi/avahi-daemon.conf` — `host-name=bedroom-speaker`,
+`use-ipv6=no` (принудительный IPv4, см. «Грабли»).
+
+### Грабли { #station-midi-gotchas }
+
+- **Глухой звук, играют только басы.** Карта `hw:0,0` — это TDM-A на **4 канала**
+  (НЧ левый/правый + ВЧ левый/правый, усилители Fs2105), а не stereo. Shairport
+  по умолчанию отдаёт 2 канала, ВЧ-излучатели молчат. Лечится маршрутом `route`
+  на 4 канала (конфиг выше). Форматы карты: S16/S24/S32_LE, 32000–96000 Гц,
+  родные 44100 проходят.
+
+- **`deviceid=00:00:00:00:00:00` → «No NQPTP master clock» → XRUN.** Без явного
+  идентификатора AirPlay 2 не поднимает PTP-часы и воспроизведение рвётся. Нужен
+  `airplay_device_id` = MAC `wlan0` (с префиксом `0x` и суффиксом `L`). `interface
+  = "wlan0"` его **не** подставляет — задавать руками. MAC: `cat
+  /sys/class/net/wlan0/address`.
+
+- **«Орёт на минимальной громкости».** Микшер `Master` на Миди почти не
+  ослабляет сигнал — реальное усиление в чипах Fs2105. Если задать
+  `mixer_control_name = "Master"`, ползунок iPhone двигает регулятор, который
+  ничего не делает. Решение — **не** задавать `mixer_control_name`: shairport
+  регулирует громкость программно.
+
+- **PTP уходит в IPv6 и не синхронизируется.** iPhone по умолчанию ведёт
+  PTP/аудио-сессию по IPv6 link-local, в логе `Can't find timingPeerInfo
+  addresses` и `No NQPTP master clock`. Форсируем IPv4: в avahi `use-ipv6=no`
+  **и** на интерфейсе `sysctl -w net.ipv6.conf.wlan0.disable_ipv6=1`. После этого
+  PTP идёт unicast на 319/320 и часы берутся. На интернет Алисы/Джарвиса
+  отключение IPv6 на `wlan0` не влияет (проверено — провайдеры отвечают по IPv4).
+
+- **Застарелый `nqptp` в shm.** Перед стартом `nqptp` удаляйте
+  `/dev/shm/nqptp` (`rm -f`), иначе часы мастера не поднимаются после
+  предыдущей сессии.
+
+- **Entware-dbus не стартует из-за штатного.** Скрипт `S20dbus` проверяет `pidof
+  dbus-daemon`, ловит **системный** dbus прошивки (`/run/dbus/`) и считает, что
+  всё запущено, — а сокет Entware (`/opt/var/run/dbus/system_bus_socket`) пустой,
+  и avahi падает с `Failed to contact D-Bus daemon`. Запускайте Entware-dbus явно
+  и проверяйте **наличие сокета**, а не `pidof`:
+  `[ -S /opt/var/run/dbus/system_bus_socket ] || /opt/bin/dbus-daemon --system --fork`.
+
+- **avahi: `Failed to find group 'nogroup'`.** В образе Миди нет группы
+  `nogroup`. Добавьте строку `nogroup:x:65534:` в `/etc/group`. Также нужен
+  machine-id: `dbus-uuidgen --ensure=/opt/etc/machine-id`.
+
+- **Автозапуск только из `/etc/init.d/S*`.** Прошивка не исполняет
+  `/opt/etc/init.d`. Кладите стартер в `/etc/init.d/S98airplay`.
+
+- **Один эксклюзивный ALSA-выход.** У `pcm0p` одно playback-subdevice. Пока
+  подключён AirPlay, плеер и голос Джарвиса молчат; «подвисшая» AirPlay-сессия
+  глушит колонку, пока не убит `shairport-sync`. Поэтому стартер завершает
+  сессию и перезапускает приёмник, чтобы отпустить карту.
+
+!!! note "Иконка HomePod на iPhone — несовместима со звуком"
+    Попытки выдать приёмник за HomePod (`model=AudioAccessory` в TXT mDNS)
+    приводят к тому, что iOS ждёт сопряжение по HomeKit, которого в shairport
+    нет: иконка меняется, но звук пропадает. Проверено двумя способами (патч
+    всех вхождений и точечно только TXT) — оба ломают воспроизведение. Иконка
+    остаётся стандартной «AirPlay-колонки».
 
 ## Станция 1: AirPlay 2 через AliceBridge { #station-1 }
 
@@ -518,6 +641,7 @@ Content-Type: application/x-apple-binary-plist
 | Что ставили | Как убрать |
 |---|---|
 | [Station AirPlay](#station-airplay) | `station-airplay-service disable`, затем `yam remove skrashevich/station-airplay` |
+| [Ручной набор для Миди](#station-midi) | остановить `shairport-sync`, `nqptp`, `avahi-daemon`; удалить `/etc/init.d/S98airplay`, `airplay.sh`, `/opt/etc/shairport-sync.conf`, `/opt/etc/asound.conf`; при желании `opkg remove shairport-sync-openssl nqptp avahi-dbus-daemon dbus` |
 | [Починку готового пакета](#fix) | `./contrib/yandex-station-airplay-fix.sh <IP>:5555 --uninstall` — хуки снимаются, возвращается оригинальный `airplayd` |
 | [Набор для Лайт 2](#lite2) | тем же установщиком: `curl -fsSL https://raw.githubusercontent.com/Marker284/yandex-station-extended/main/contrib/airplay-lite2/install.sh \| sh -s -- <IP> --uninstall --reboot` |
 | [Набор для Станции 2](#station-2-bundle) | `./install.sh <IP> --uninstall --reboot` из клона репозитория, каталог `contrib/station2-media`; сторож обновлений `/etc/init.d/S96otaguard` удаляется отдельно, а штатные обновления возвращает `sh /data/opt/yandex-noupdate.sh restore` |
