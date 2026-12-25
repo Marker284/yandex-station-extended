@@ -5,7 +5,7 @@
 | Колонка | Что делаем |
 |---|---|
 | Любая Linux-станция (Лайт, Лайт 2, Мини 1–3, Миди, Станция 2, Стрит, Станция 3) | [лёгкий приёмник Station AirPlay, ничего не меняет в станции](#station-airplay) |
-| Мини 2, Лайт 2, Станция 2 и другие модели с Luna | [Station-airplay с голосовым управлением и настройкой подсветки](#airplay-luna) |
+| Мини 2, Лайт 2, Станция 2 и другие модели с Luna | [Station-airplay с голосовым управлением и настройкой подсветки](airplay-luna.md) |
 | Мини 3 с уже установленным пакетом `/data/shairport` | [чиним две известные проблемы скриптом](#fix) |
 | Лайт 2 (Plum) | [своя сборка, AirPlay виден Алисе как Bluetooth-телефон](#lite2) |
 | Станция 2 | [готовый набор из исходников](#station-2-bundle) |
@@ -109,102 +109,6 @@ station-airplay-service enable    # снова включить
 к одной Wi-Fi-сети и роутер не изолирует клиентов. Если станция пропадает через
 несколько минут, смотрите раздел про [IGMP snooping](../internals/gotchas.md#igmp).
 Журнал работы: `/data/yam/var/skrashevich.station-airplay/receiver.log`.
-
-## Station-airplay с панелью Luna { #airplay-luna }
-
-[Station-airplay](https://github.com/ryysel/Station-airplay) принимает звук с iPhone, iPad
-и Mac через Shairport Sync. На Мини 2, Лайт 2 и Станции 2 можно переключать треки голосом,
-а в панели Luna — настраивать громкость и подсветку. Алиса отвечает поверх музыки.
-
-**Проверено на:** Мини 2, Лайт 2 и Станции 2. 11 декабря 2026 года проверили установку
-Station-airplay 2.1.22 из YAM, запуск приёмника и работу панели с Luna 0.2.43. Переход
-с Яндекс Музыки на AirPlay проверили на слух на Мини 2 до выпуска. Звук в группе,
-громкость, голосовые команды, паузу кнопкой Алисы и подсветку проверяли на версии 2.0.9.
-
-### Установка Station-airplay через YAM { #airplay-luna-install }
-
-Нужны [YAM 0.2.5 или новее](packagemanagers.md#install)
-и [Luna 0.2.32 или новее](https://repo.yse.wtf/packages/yam/luna).
-Если на станции уже работает другой приёмник AirPlay, например [лёгкий приёмник](#station-airplay),
-остановите его и отключите автозапуск. Оба приёмника используют одни и те же порты.
-
-Подключитесь к станции по SSH или ADB. Если реестр YAM недоступен или загрузка
-обрывается, [установите пакет из файла](#airplay-luna-file).
-
-Если реестр уже подключён с этим ключом, пропустите первый шаг.
-
-1. Подключите реестр или обновите его ключ:
-
-    ```sh
-    yam registry add official https://repo.yse.wtf/v2 \
-      --key ed25519:N0avcMrZi6t7na/jxeBjqmcOwYHKjalq80iNxdXLuxQ=
-    ```
-
-2. Установите [Station-airplay](https://repo.yse.wtf/packages/airplay/airplay-luna).
-    YAM сам подберёт пакет для вашей станции и проверит версию Luna:
-
-    ```sh
-    yam install airplay/airplay-luna
-    ```
-
-После установки переходите к [первому подключению](#airplay-luna-connect).
-
-### Установка из файла { #airplay-luna-file }
-
-Для этого способа на станции уже должна быть Luna 0.2.32 или новее. Скачайте
-[пакет 2.1.22 для своей модели](https://github.com/ryysel/Station-airplay/releases/tag/v2.1.22)
-и скопируйте его на станцию. На Мини 2 выполните в каталоге с файлом:
-
-```sh
-yam install --yes ./station-airplay-2.1.22-yandexmini_2.yampkg
-```
-
-### Первое подключение { #airplay-luna-connect }
-
-1. Подключите iPhone, iPad или Mac к той же локальной сети, что и станцию.
-2. Откройте панель приёмника в браузере. Вместо IP подставьте адрес станции:
-
-    ```text
-    http://IP:8099/web/airplay.panel
-    ```
-
-3. Дождитесь, пока панель покажет настройки, а станция появится в меню AirPlay.
-    До этого момента не перезагружайте станцию.
-
-### Как слушать музыку { #airplay-luna-usage }
-
-На iPhone или iPad включите музыку, нажмите значок AirPlay в плеере и выберите станцию.
-Чтобы вернуть звук на телефон или планшет, выберите его в том же меню. На Mac откройте
-«Пункт управления» → «Звук» и выберите станцию.
-
-На моделях с голосовым управлением можно сказать «Алиса, следующий трек» или «Алиса,
-поставь на паузу». Чтобы продолжить с того же места, скажите «Алиса, продолжи» в течение
-30 минут после паузы. Телефон должен оставаться подключённым к станции.
-
-Если включена настройка «Штатный плеер», приёмник ставит Яндекс Музыку на паузу,
-когда вы запускаете воспроизведение с телефона. Само подключение к AirPlay музыку
-не прерывает. После отключения телефона Яндекс Музыка сама не возобновляется.
-
-### Ограничения по моделям { #airplay-luna-limits }
-
-- На Мини 3 Про доступен только приём звука. Голосовые команды плееру не передаются.
-- На [проверенной прошивке Лайт первого поколения](https://github.com/ryysel/Station-airplay/blob/v2.1.21/docs/validation/LITE_20261116.md)
-  громкость менялась с телефона, но не кнопками колонки.
-- Для Станции 3 в эмуляторе Kuyase проверили запуск версии 2.1.21 после выключения
-  и ответ приёмника. Звук на самой станции не проверяли.
-
-Возможности остальных моделей указаны в [таблице проекта](https://github.com/ryysel/Station-airplay/tree/v2.1.22#поддерживаемые-модели).
-
-### Как удалить Station-airplay { #airplay-luna-remove }
-
-В разделе «Endpoints» панели Luna выберите «service/disable» для плагина «airplay.airplay-luna»
-и нажмите «Отправить». Затем удалите пакет на станции:
-
-```sh
-yam remove airplay/airplay-luna
-```
-
-Если раньше пользовались другим приёмником, включите его снова.
 
 ## Станция 1: AirPlay 2 через AliceBridge { #station-1 }
 
@@ -446,7 +350,7 @@ curl -fsSL https://raw.githubusercontent.com/Marker284/yandex-station-extended/m
   Станции 2, Мини, Мини 2, Мини 3 и Мини 3 Про: на Лайт 2 плагин по умолчанию забирает часы
   и подсветку, а ключ `--shared-audio` включает общий режим без своего интерфейса. В вики
   этот вариант для [старого YAM](packagemanagers.md) не проверялся. Для YAM 0.2.x см.
-  [Station-airplay с панелью Luna](#airplay-luna).
+  [Station-airplay с панелью Luna](airplay-luna.md).
 
 ## Станция 2: AirPlay 2 одним набором { #station-2-bundle }
 
@@ -609,7 +513,7 @@ Content-Type: application/x-apple-binary-plist
 | Что ставили | Как убрать |
 |---|---|
 | [Station AirPlay](#station-airplay) | `station-airplay-service disable`, затем `yam remove skrashevich/station-airplay` |
-| [Station-airplay с Luna](#airplay-luna) | [Отключить службу и удалить пакет](#airplay-luna-remove) |
+| [Station-airplay с Luna](airplay-luna.md) | [Отключить службу и удалить пакет](airplay-luna.md#rollback) |
 | [Починку готового пакета](#fix) | `./contrib/yandex-station-airplay-fix.sh <IP>:5555 --uninstall` — хуки снимаются, возвращается оригинальный `airplayd` |
 | [Набор для Лайт 2](#lite2) | тем же установщиком: `curl -fsSL https://raw.githubusercontent.com/Marker284/yandex-station-extended/main/contrib/airplay-lite2/install.sh \| sh -s -- <IP> --uninstall --reboot` |
 | [Набор для Станции 2](#station-2-bundle) | `./install.sh <IP> --uninstall --reboot` из клона репозитория, каталог `contrib/station2-media`; сторож обновлений `/etc/init.d/S96otaguard` удаляется отдельно, а штатные обновления возвращает `sh /data/opt/yandex-noupdate.sh restore` |
