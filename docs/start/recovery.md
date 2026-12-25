@@ -39,17 +39,24 @@ adb connect <IP>:5555
 adb shell 'mount -o remount,rw / && mv /etc/init.d/S97otg-host /data/S97otg-host.off; sync; reboot'
 ```
 
+## Прошивка обновилась сама { #firmware-rollback }
+
+Если на Мини 3 после обновления сохранился root по ADB в обычном режиме,
+сверьте полную версию с [таблицей совместимости](../recipes/mini3-117-rollback.md#compat).
+Откат на `.117` проверен с `.127` и `.128`.
+
 ## Как откатить правки из этой вики
 
 | Что делали | Откат |
 |---|---|
-| Отключение обновлений | `sh /data/opt/yandex-noupdate.sh restore` |
+| Отключение обновлений скриптом | `sh /data/opt/yandex-noupdate.sh restore` |
+| Правка `launch.json` на Мини 3 с `.117` | [вернуть исходный файл запуска](../recipes/mini3-117-rollback.md#restore) |
 | SSH | `rm /etc/init.d/S99zdropbear` (rootfs в `rw`) |
 | USB Host (OTG) | `touch /data/otg/disable` и перезагрузка — подробнее в [USB Host](../recipes/usb-host.md) |
 | Звук в USB-карту | `/data/otg/audio-route.sh speaker`, оригиналы — `/data/otg/asound.conf.orig`, `/data/otg/mdev.conf.orig` |
 | Пакеты | `yse remove <pkg>` или [удалить `yse` целиком](packages.md#uninstall) |
 | Рецепт из раздела «Рецепты» | в конце каждого рецепта есть раздел «Откат» |
-| Подменённый CA-бандл (Лайт 2, Мини 3) | [вернуть исходный файл](retail-ca.md#restore-ca) из копии `*.orig` на колонке |
+| Подменённый CA-бандл | вернуть исходный файл из копии `*.orig` на колонке по инструкции для [Лайт 2](retail-ca.md#restore-ca) или [Мини 3](retail-ca-mini3.md#restore) |
 | Подмена DNS на роутере | убрать записи и правила, [как в шаге 7](root.md#restore-dns) |
 
 ## Сброс к заводским настройкам

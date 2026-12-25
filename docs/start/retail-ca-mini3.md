@@ -389,7 +389,7 @@ sh /system/vendor/quasar/activate_adb.sh --quasmodrom --network deactivate   # �
 CRLF (`set: illegal option`). Перед запуском уберите их на колонке:
 `tr -d '\r' < /data/opt/yandex-noupdate.sh > /data/opt/noupdate.sh`.
 
-## 9. Страховка на случай перепрошивки разделов
+## 9. Страховка на случай перепрошивки разделов { #9 }
 
 OTA переписывает mtd0–mtd4 целиком, поэтому правки в `system` (CA, `S99zdropbear`) при
 перепрошивке пропадут, а `/data` — нет. Держите копии в `/data`:
