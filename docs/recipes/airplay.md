@@ -14,6 +14,7 @@
 | Колонка | Что делаем |
 |---|---|
 | Любая Linux-станция (Лайт, Лайт 2, Мини 1–3, Миди, Станция 2, Стрит, Станция 3) | [лёгкий приёмник Station AirPlay, ничего не меняет в станции](#station-airplay) |
+| Мини 2, Лайт 2, Станция 2 и другие модели с Luna | [Station-airplay с голосовым управлением и настройкой подсветки](airplay-luna.md) |
 | Мини 3 с уже установленным пакетом `/data/shairport` | [чиним две известные проблемы скриптом](#fix) |
 | Лайт 2 (Plum) | [своя сборка, AirPlay виден Алисе как Bluetooth-телефон](#lite2) |
 | Станция 2 | [готовый набор из исходников](#station-2-bundle) |
@@ -38,8 +39,8 @@
   порты.
 - **Лёгкий.** Это один файл размером около 4 МБ. Не нужны Entware, avahi, dbus,
   nqptp и прочие дополнительные службы — всё необходимое уже внутри.
-- **Одна инструкция на все модели.** Не нужно искать свой рецепт под каждую
-  станцию: подходящий пакет выбирается по модели автоматически.
+- **Одна инструкция на все модели.** Выберите файл для своей станции.
+  Порядок установки одинаковый для всех моделей.
 
 **Пауза голосом.** С версии 0.2.0 музыку с телефона можно ставить на паузу и продолжать
 через Алису: «Алиса, пауза», «Алиса, поставь музыку на паузу», «Алиса, продолжай». «Стоп»,
@@ -69,23 +70,26 @@ AirPlay-группу добавляют HomePod mini, и не теряет си�
 2. Поставьте новую версию YAM (менеджер пакетов на самой станции) —
    [как это сделать](packagemanagers.md#install). Старый YAM 0.1.x с пакетами
    `.yap` не подойдёт.
-3. Если на станции уже стоит другой AirPlay (любой из рецептов выше), сначала
-   отключите или удалите его.
-4. Подключитесь к станции (ADB или SSH) и выполните **на станции**:
+3. Если на станции уже работает другой приёмник AirPlay, отключите или удалите его.
+4. Скачайте [пакет Station AirPlay для своей модели](https://github.com/skrashevich/station-airplay/releases/tag/v0.3.0)
+    и скопируйте его на станцию. На 22 декабря 2026 года в
+    [архиве YAM](https://repo.yse.wtf/packages/skrashevich/station-airplay) есть только версия 0.2.2.
+5. Подключитесь к станции по SSH или ADB и установите пакет из каталога с файлом.
+    Пример для Мини 2:
 
     ```sh
-    yam registry add official https://repo.yse.wtf/v2 \
-      --key ed25519:5Rz8F47uftWVU5kLgWYhprkEZ4rpP2kecUge/a7KQas=
-    yam install skrashevich/station-airplay
+    yam install ./station-airplay-0.3.0-yandexmini_2.yampkg
     ```
 
-    Первую команду можно пропустить, если официальный реестр YAM у вас уже
-    добавлен.
-
-5. Проверьте, что всё в порядке:
+6. Проверьте, готов ли приёмник к запуску:
 
     ```sh
     station-airplay -check
+    ```
+
+7. Проверьте состояние службы:
+
+    ```sh
     station-airplay-service status
     ```
 
@@ -354,8 +358,8 @@ curl -fsSL https://raw.githubusercontent.com/Marker284/yandex-station-extended/m
   с часами и подсветкой. С версии 1.4.4 он заявляет общий с Алисой звук на Лайт 2, Лайт,
   Станции 2, Мини, Мини 2, Мини 3 и Мини 3 Про: на Лайт 2 плагин по умолчанию забирает часы
   и подсветку, а ключ `--shared-audio` включает общий режим без своего интерфейса. В вики
-  это не проверялось; плагин работает под демоном `yamd`, то есть под [старой версией
-  YAM](packagemanagers.md).
+  этот вариант для [старого YAM](packagemanagers.md) не проверялся. Для YAM 0.2.x см.
+  [Station-airplay с панелью Luna](airplay-luna.md).
 
 ## Станция 2: AirPlay 2 одним набором { #station-2-bundle }
 
@@ -518,6 +522,7 @@ Content-Type: application/x-apple-binary-plist
 | Что ставили | Как убрать |
 |---|---|
 | [Station AirPlay](#station-airplay) | `station-airplay-service disable`, затем `yam remove skrashevich/station-airplay` |
+| [Station-airplay с Luna](airplay-luna.md) | [Отключить службу и удалить пакет](airplay-luna.md#rollback) |
 | [Починку готового пакета](#fix) | `./contrib/yandex-station-airplay-fix.sh <IP>:5555 --uninstall` — хуки снимаются, возвращается оригинальный `airplayd` |
 | [Набор для Лайт 2](#lite2) | тем же установщиком: `curl -fsSL https://raw.githubusercontent.com/Marker284/yandex-station-extended/main/contrib/airplay-lite2/install.sh \| sh -s -- <IP> --uninstall --reboot` |
 | [Набор для Станции 2](#station-2-bundle) | `./install.sh <IP> --uninstall --reboot` из клона репозитория, каталог `contrib/station2-media`; сторож обновлений `/etc/init.d/S96otaguard` удаляется отдельно, а штатные обновления возвращает `sh /data/opt/yandex-noupdate.sh restore` |
