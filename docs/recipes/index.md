@@ -28,10 +28,12 @@
 | [Spotify через Soloist](station-lite-spotify-soloist.md) | официальный Spotify Connect, Алиса поверх музыки, голосом через Quasar Bridge | Станция Лайт (`yandexmicro`) |
 | [Spotify голосом на Станции 1](station1-spotify.md) | Spotify TV и голосовой мост, Free или Premium; установка из AliceBridge или с Windows | проверено на Станции 1, Android 6.0.1 |
 | [SoundCloud голосом на Станции 1](station1-soundcloud.md) | первый трек голосом, пауза и перемотка; установка из AliceBridge | проверено на Станции 1, Android 6.0.1 |
+| [Яндекс Музыка без цензуры с Full Music](full-music.md) | полные студийные записи, громкость по комнатам и подсветка в цвет обложки | Мини 2, Лайт 2, Станция 2 |
 | [YouTube Music](youtube-music.md) | ytm-alice: YouTube Music голосом, из веб-панели и трансляцией с телефона | Лайт 1, Мини 2 |
 | [Debian на Станции 1](station1-debian.md) | Debian 13 со своим ядром Linux 7.3 рядом с Алисой или вместо неё, одной командой; удаление возвращает сток | проверено на Станции 1, прошивка 2.369.5.46 |
 | [ТВ-набор для Станции 1](station1-tv.md) | веб-пульт в браузере телефона, ТВ-лаунчер, YouTube (SmartTube) и VPN (v2rayNG) на HDMI | проверено на Станции 1, Android 6.0.1 |
 | [MidiPult — веб-панель](midipult.md) | дисплей, кольцо, плеер, радио, нейросеть, VPN и сценарии в браузере | проверено на Станции Миди, прошивка 0.369.1.46.4778262955.20261013 |
+| [YaJarvis](yajarvis.md) | голосовой ИИ-ассистент на колонке, Яндекс Музыка и YouTube, умный дом с Zigbee, VPN и веб-панель | проверено на Лайт 1 и Миди |
 
 Готовые скрипты собраны в каталоге
 [`contrib/`](https://github.com/Marker284/yandex-station-extended/tree/main/contrib), их
