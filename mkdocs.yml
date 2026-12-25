@@ -127,6 +127,7 @@ plugins:
         platform/quasar-api.md: internals/network.md
         platform/gotchas.md: internals/gotchas.md
         platform/toolchain.md: internals/toolchain.md
+        start/mini3-117.md: recipes/mini3-117-rollback.md
 
 # страница редактора не в меню
 not_in_nav: |
@@ -148,7 +149,6 @@ nav:
           - Мини 1 (2019) — ADB по USB: start/root-mini1-usb.md
           - JBL Link Music — ADB по USB: start/root-jbl-link-music.md
           - JBL Link Portable — ADB и SSH: start/root-jbl-link-portable.md
-      - Мини 3 — откат на .117 и отключение автообновления: start/mini3-117.md
       - 2. SSH и обновления: start/ssh.md
       - 3. Пакеты yse: start/packages.md
       - 4. Если что-то сломалось: start/recovery.md
@@ -177,6 +177,7 @@ nav:
       - Tailscale на колонке: recipes/tailscale.md
       - Колонка без Яндекса: recipes/standalone.md
       - Отключение обновлений (Станция 1): recipes/station1-disable-updates.md
+      - Откат на .117 и отключение автообновления (Мини 3): recipes/mini3-117-rollback.md
       - Ограничить метрики (Станция 1): recipes/station1-privacy.md
       - ТВ-набор (Станция 1): recipes/station1-tv.md
       - Debian (Станция 1): recipes/station1-debian.md

@@ -6,7 +6,7 @@
 
 Если в обычном режиме корневой раздел на SquashFS, шаги с записью в UBIFS
 не подходят. На Мини 3 с уже работающим root по ADB доступен
-[откат на `.117`](mini3-117.md) с двух проверенных сборок.
+[откат на `.117`](../recipes/mini3-117-rollback.md) с двух проверенных сборок.
 
 Способ для **[Станции Мини 3 (bergamot)](../devices/station-mini3.md)** после обновления
 21 октября 2026 года, когда [DNS-метод](root.md) перестал работать. Колонка загружается в
@@ -332,7 +332,7 @@ mount -o remount,ro /mnt/retail
 umount /mnt/retail
 ```
 
-На [Мини 3 с factory-8 и retail `.127`](mini3-117.md#compat) значение `upgrade_step=2`
+На [Мини 3 с factory-8 и retail `.127`](../recipes/mini3-117-rollback.md#compat) значение `upgrade_step=2`
 встречается и при обычной загрузке. На этой связке не меняйте параметры
 загрузки по значению этого флага.
 
@@ -389,7 +389,7 @@ sh /system/vendor/quasar/activate_adb.sh --quasmodrom --network deactivate   # �
 CRLF (`set: illegal option`). Перед запуском уберите их на колонке:
 `tr -d '\r' < /data/opt/yandex-noupdate.sh > /data/opt/noupdate.sh`.
 
-## 9. Страховка на случай перепрошивки разделов
+## 9. Страховка на случай перепрошивки разделов { #9 }
 
 OTA переписывает mtd0–mtd4 целиком, поэтому правки в `system` (CA, `S99zdropbear`) при
 перепрошивке пропадут, а `/data` — нет. Держите копии в `/data`:
