@@ -37,6 +37,9 @@ curl -fsSL https://raw.githubusercontent.com/Marker284/yandex-station-extended/m
 <a id="manual"></a>
 
 ??? note "Вручную, без установщика — работает и в Windows"
+    Если на Мини 3 после возврата DNS пропал ADB, его можно
+    [включить из SSH](retail-ca-mini3.md#adb-after-dns).
+
     ```sh
     adb push yse /data/opt/bin/yse
     adb shell chmod +x /data/opt/bin/yse
