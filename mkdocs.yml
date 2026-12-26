@@ -184,6 +184,7 @@ nav:
       - Управление голосом алисы: recipes/upravlenie-golosom-alisy.md
       - MidiPult — веб-панель: recipes/midipult.md
       - ГигаЧат на Яндекс Станции 1: recipes/gigachat-na-yandeks-stantsii-1.md
+      - Музыка без цензуры (FckCensor): recipes/muzyka-bez-tsenzury-fckcensor.md
       - Яндекс Музыка без цензуры с Full Music: recipes/full-music.md
       - YaJarvis (ИИ-ассистент и умный дом): recipes/yajarvis.md
   - Бэкенд:
