@@ -1,13 +1,13 @@
 # AirPlay (Shairport Sync)
 
 !!! info "Совместимо с устройствами Яндекс"
-    Станция 2: Проверенно [Ananas](https://github.com/Ananas-channel)
+    Станция 2: Проверенно пользователем [Ananas](https://github.com/Ananas-channel)
 
-    Станция Миди: Проверено [iamnovye](https://github.com/iamnovye)
+    Станция Миди: [iamnovye](https://github.com/iamnovye)
 
 
 
-Станция как приёмник **AirPlay 2** для iPhone, iPad и Mac. Выберите способ для своей модели:
+Станция как приёмник **AirPlay 2** для iPhone, iPad и Mac. Выберите способ для своей модели.
 
 | Колонка | Что делаем |
 |---|---|
@@ -116,31 +116,21 @@ station-airplay-service enable    # снова включить
 
 ## Станция Миди: AirPlay 2 на Entware вручную { #station-midi }
 
-!!! warning "Не путать со Станцией 2"
-    Станция Миди — это `cucumber` (в системе `Yandex Cucumber DVT2`), отдельная
-    модель. Кодовое имя `yandexmidi` носит **Станция 2** — это другая колонка,
-    её набор [ниже](#station-2-bundle).
+Не путайте Миди со Станцией 2. У Миди кодовое имя `cucumber` (в системе `Yandex Cucumber DVT2`), а `yandexmidi` называется Станция 2, для неё есть [отдельный набор](#station-2-bundle).
 
-**Проверено на Станции Миди (`cucumber`, Amlogic A5, aarch64, ядро 5.4.180,
-звуковая карта AML-AUGESOUND):** из Entware — `shairport-sync-openssl 4.3.6-5`
-(AirPlay 2), `nqptp 1.2.4-1`, `avahi-dbus-daemon 0.9_rc5-1`, `dbus 1.16.2-4`,
-`libsoxr 0.1.3-3`. Приём и воспроизведение с iPhone, автозапуск — перезагрузкой.
-PTP-синхронизация подтверждена `tcpdump` (unicast на портах 319/320).
+Проверено на Миди: Amlogic A5, aarch64, ядро 5.4.180, звуковая карта AML-AUGESOUND. Пакеты из Entware: shairport-sync-openssl 4.3.6-5, nqptp 1.2.4-1, avahi-dbus-daemon 0.9_rc5-1, dbus 1.16.2-4, libsoxr 0.1.3-3. iPhone видит колонку и играет на неё, после перезагрузки всё поднимается само. По tcpdump PTP идёт unicast на портах 319 и 320.
 
-Это ручной рецепт на Entware. Если нужен приёмник «поставил и забыл», лучше
-[Station AirPlay](#station-airplay) — он проще и ничего не меняет в станции.
-Секция ниже — для тех, кто собирает стек сам: здесь собраны грабли, специфичные
-именно для Миди.
+Если нужно поставить и забыть, берите [Station AirPlay](#station-airplay): он проще и ничего в станции не меняет. Этот раздел для тех, кто собирает всё руками, здесь собраны проблемы, которые встретились именно на Миди.
 
 ### Схема { #station-midi-scheme }
 
-Пакеты ставятся из Entware (`opkg install shairport-sync-openssl nqptp
-avahi-dbus-daemon dbus alsa-utils`).
+Пакеты ставятся из Entware:
 
-**Порядок запуска**: dbus → avahi → nqptp →
-shairport-sync. mDNS — через avahi. Автозапуск — скрипт `airplay.sh`, вызываемый
-из `/etc/init.d/S98airplay` (прошивка исполняет `S*` из `/etc/init.d`, а не из
-`/opt/etc/init.d`)
+```text
+opkg install shairport-sync-openssl nqptp avahi-dbus-daemon dbus alsa-utils
+```
+
+Запускать по порядку: dbus, avahi, nqptp, shairport-sync. Avahi нужен для mDNS. Всё это стартует скрипт `airplay.sh`, а его вызывает `/etc/init.d/S98airplay`. Прошивка при загрузке запускает `S*` из `/etc/init.d`, папку `/opt/etc/init.d` она не трогает.
 
 ### Конфиги { #station-midi-config }
 
@@ -151,17 +141,15 @@ general = {
     name = "Bedroom Speaker";
     interpolation = "soxr";
     airplay_device_id = 0xAABBCCDDEEFFL;   // MAC wlan0 без двоеточий, с 0x и L
-    // mixer_control_name НЕ задаём — программная громкость, см. «Грабли»
+    // mixer_control_name НЕ задаём: программная громкость, см. «Грабли»
 };
 alsa = {
-    output_device = "airplay4";   // маршрут 4→2 из asound.conf ниже
+    output_device = "airplay4";   // стерео на 4 канала, см. asound.conf ниже
     output_backend = "alsa";
 };
 ```
 
-`/opt/etc/asound.conf` — динамик Миди четырёхканальный, поэтому обычный stereo
-доходит только до низкочастотных и звучит глухо. Раскидываем L/R на оба
-излучателя каждой стороны:
+`/opt/etc/asound.conf`. Динамик у Миди четырёхканальный, и обычное стерео попадает только на низкочастотные излучатели, отсюда глухой звук. Маршрут ниже отправляет левый канал на оба левых излучателя, правый на оба правых:
 
 ```text
 pcm.airplay4 {
@@ -178,65 +166,31 @@ pcm.route4ch {
 }
 ```
 
-`/opt/etc/avahi/avahi-daemon.conf` — `host-name=bedroom-speaker`,
-`use-ipv6=no` (принудительный IPv4, см. «Грабли»).
+В `/opt/etc/avahi/avahi-daemon.conf` задайте `host-name=bedroom-speaker` и `use-ipv6=no`. Зачем отключать IPv6, написано ниже.
 
 ### Грабли { #station-midi-gotchas }
 
-- **Глухой звук, играют только басы.** Карта `hw:0,0` — это TDM-A на **4 канала**
-  (НЧ левый/правый + ВЧ левый/правый, усилители Fs2105), а не stereo. Shairport
-  по умолчанию отдаёт 2 канала, ВЧ-излучатели молчат. Лечится маршрутом `route`
-  на 4 канала (конфиг выше). Форматы карты: S16/S24/S32_LE, 32000–96000 Гц,
-  родные 44100 проходят.
+- Звук глухой, слышно только бас. Карта `hw:0,0` работает как TDM-A на четыре канала: два низкочастотных и два высокочастотных излучателя, усилители Fs2105. Shairport по умолчанию выдаёт два канала, и высокочастотные молчат. Помогает маршрут `route` из конфига выше. Карта принимает S16, S24 и S32_LE на частотах от 32000 до 96000 Гц, так что обычные 44100 проходят.
 
-- **`deviceid=00:00:00:00:00:00` → «No NQPTP master clock» → XRUN.** Без явного
-  идентификатора AirPlay 2 не поднимает PTP-часы и воспроизведение рвётся. Нужен
-  `airplay_device_id` = MAC `wlan0` (с префиксом `0x` и суффиксом `L`). `interface
-  = "wlan0"` его **не** подставляет — задавать руками. MAC: `cat
-  /sys/class/net/wlan0/address`.
+- В логе `deviceid=00:00:00:00:00:00` и `No NQPTP master clock`, звук рвётся. Без своего идентификатора AirPlay 2 не может поднять PTP-часы. Пропишите `airplay_device_id`: это MAC wlan0 без двоеточий, с 0x в начале и L в конце. MAC можно узнать командой `cat /sys/class/net/wlan0/address`. Параметр `interface = "wlan0"` идентификатор сам не подставляет.
 
-- **«Орёт на минимальной громкости».** Микшер `Master` на Миди почти не
-  ослабляет сигнал — реальное усиление в чипах Fs2105. Если задать
-  `mixer_control_name = "Master"`, ползунок iPhone двигает регулятор, который
-  ничего не делает. Решение — **не** задавать `mixer_control_name`: shairport
-  регулирует громкость программно.
+- На минимальной громкости колонка орёт. Микшер Master на Миди почти не ослабляет сигнал, громкость на деле задают чипы Fs2105. С `mixer_control_name = "Master"` ползунок на iPhone крутит регулятор, от которого ничего не меняется. Если этот параметр не задавать, shairport регулирует громкость программно, и ползунок работает.
 
-- **PTP уходит в IPv6 и не синхронизируется.** iPhone по умолчанию ведёт
-  PTP/аудио-сессию по IPv6 link-local, в логе `Can't find timingPeerInfo
-  addresses` и `No NQPTP master clock`. Форсируем IPv4: в avahi `use-ipv6=no`
-  **и** на интерфейсе `sysctl -w net.ipv6.conf.wlan0.disable_ipv6=1`. После этого
-  PTP идёт unicast на 319/320 и часы берутся. На интернет Алисы/Джарвиса
-  отключение IPv6 на `wlan0` не влияет (проверено — провайдеры отвечают по IPv4).
+- PTP уходит в IPv6, часы не синхронизируются. iPhone по умолчанию ведёт PTP и аудиосессию по IPv6 link-local, в логе при этом `Can't find timingPeerInfo addresses` и `No NQPTP master clock`. Нужно оставить только IPv4: в avahi `use-ipv6=no` и вдобавок `sysctl -w net.ipv6.conf.wlan0.disable_ipv6=1`. После этого PTP идёт unicast на 319/320 и часы синхронизируются. Алиса и Джарвис без IPv6 на wlan0 работают как раньше, их серверы отвечают по IPv4.
 
-- **Застарелый `nqptp` в shm.** Перед стартом `nqptp` удаляйте
-  `/dev/shm/nqptp` (`rm -f`), иначе часы мастера не поднимаются после
-  предыдущей сессии.
+- Старый файл nqptp в shm. Если перед запуском nqptp не удалить `/dev/shm/nqptp`, часы мастера после прошлой сессии не поднимутся. Удаляйте его каждый раз: `rm -f /dev/shm/nqptp`.
 
-- **Entware-dbus не стартует из-за штатного.** Скрипт `S20dbus` проверяет `pidof
-  dbus-daemon`, ловит **системный** dbus прошивки (`/run/dbus/`) и считает, что
-  всё запущено, — а сокет Entware (`/opt/var/run/dbus/system_bus_socket`) пустой,
-  и avahi падает с `Failed to contact D-Bus daemon`. Запускайте Entware-dbus явно
-  и проверяйте **наличие сокета**, а не `pidof`:
-  `[ -S /opt/var/run/dbus/system_bus_socket ] || /opt/bin/dbus-daemon --system --fork`.
+- Dbus из Entware не стартует, потому что уже работает системный. Скрипт `S20dbus` проверяет `pidof dbus-daemon`, находит dbus прошивки (тот, что в `/run/dbus/`) и решает, что запускать ничего не надо. Сокет `/opt/var/run/dbus/system_bus_socket` при этом не появляется, и avahi падает с `Failed to contact D-Bus daemon`. Проверяйте сокет, а не процесс:
 
-- **avahi: `Failed to find group 'nogroup'`.** В образе Миди нет группы
-  `nogroup`. Добавьте строку `nogroup:x:65534:` в `/etc/group`. Также нужен
-  machine-id: `dbus-uuidgen --ensure=/opt/etc/machine-id`.
+    ```text
+    [ -S /opt/var/run/dbus/system_bus_socket ] || /opt/bin/dbus-daemon --system --fork
+    ```
 
-- **Автозапуск только из `/etc/init.d/S*`.** Прошивка не исполняет
-  `/opt/etc/init.d`. Кладите стартер в `/etc/init.d/S98airplay`.
+- Avahi пишет `Failed to find group 'nogroup'`. В образе Миди такой группы нет, добавьте в `/etc/group` строку `nogroup:x:65534:`. Ещё avahi нужен machine-id: `dbus-uuidgen --ensure=/opt/etc/machine-id`.
 
-- **Один эксклюзивный ALSA-выход.** У `pcm0p` одно playback-subdevice. Пока
-  подключён AirPlay, плеер и голос Джарвиса молчат; «подвисшая» AirPlay-сессия
-  глушит колонку, пока не убит `shairport-sync`. Поэтому стартер завершает
-  сессию и перезапускает приёмник, чтобы отпустить карту.
+- Выход ALSA у карты один. У `pcm0p` одно устройство воспроизведения, поэтому пока подключён AirPlay, плеер и голос Джарвиса молчат. Если сессия AirPlay подвисла, колонка молчит, пока не убить shairport-sync. Поэтому стартер завершает сессию и перезапускает приёмник, чтобы освободить карту.
 
-!!! note "Иконка HomePod на iPhone — несовместима со звуком"
-    Попытки выдать приёмник за HomePod (`model=AudioAccessory` в TXT mDNS)
-    приводят к тому, что iOS ждёт сопряжение по HomeKit, которого в shairport
-    нет: иконка меняется, но звук пропадает. Проверено двумя способами (патч
-    всех вхождений и точечно только TXT) — оба ломают воспроизведение. Иконка
-    остаётся стандартной «AirPlay-колонки».
+Иконку HomePod на iPhone получить не вышло. Если выдать приёмник за HomePod (`model=AudioAccessory` в TXT-записи mDNS), iOS ждёт сопряжения через HomeKit, а shairport его не умеет: иконка меняется, но звук пропадает. Пробовали патчить все вхождения и только TXT-запись, сломались оба варианта. Иконка остаётся обычной, как у AirPlay-колонки.
 
 ## Станция 1: AirPlay 2 через AliceBridge { #station-1 }
 
