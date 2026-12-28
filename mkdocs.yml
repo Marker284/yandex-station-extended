@@ -210,6 +210,7 @@ nav:
       - Умный хаб (Saturn): devices/yandex-hub.md
       - JBL Link Music: devices/jbl-link-music.md
       - JBL Link Portable: devices/jbl-link-portable.md
+      - Станция Макс с Zigbee — YNDX-00053, ревизия 5: devices/stantsiya-maks-s-zigbee-yndx-00053-reviziya-5.md
   - Как это устроено:
       - Архитектура прошивки: internals/architecture.md
       - Сеть и порты: internals/network.md
