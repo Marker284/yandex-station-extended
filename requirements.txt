@@ -29,4 +29,3 @@ six==1.17.0
 tzdata==2026.5
 urllib3==2.8.0
 watchdog==6.0.0
-mkdocs-live-edit-plugin==0.4.1
