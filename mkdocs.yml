@@ -128,7 +128,7 @@ plugins:
         platform/gotchas.md: internals/gotchas.md
         platform/toolchain.md: internals/toolchain.md
         start/mini3-117.md: recipes/mini3-117-rollback.md
-
+  - live-edit
 # страница редактора не в меню
 not_in_nav: |
   /edit.md
