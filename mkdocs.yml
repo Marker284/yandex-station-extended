@@ -104,6 +104,9 @@ markdown_extensions:
   - toc:
       permalink: true
 
+hooks:
+  - contrib/markdown_blocks.py
+
 plugins:
   - search:
       lang:
