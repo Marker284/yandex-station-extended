@@ -185,6 +185,7 @@ nav:
       - MidiPult — веб-панель: recipes/midipult.md
       - ГигаЧат на Яндекс Станции 1: recipes/gigachat-na-yandeks-stantsii-1.md
       - Яндекс Музыка без цензуры с Full Music: recipes/full-music.md
+      - Яндекс Музыка без цензуры (F_ckCensor-Station): recipes/fkc-station-proxy.md
       - YaJarvis (ИИ-ассистент и умный дом): recipes/yajarvis.md
   - Бэкенд:
       - Бэкенд (Self-hosted): recipes/bekend-self-hosted.md
