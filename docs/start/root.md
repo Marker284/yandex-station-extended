@@ -115,7 +115,7 @@ system configuration save
 **Что бы вернуть всё как было(не рекомендуется) введите**:
 ```text
 no ip host quasar.yandex.net
-no ip host quasar.yandex.r
+no ip host quasar.yandex.ru
 system configuration save
 ```
 
