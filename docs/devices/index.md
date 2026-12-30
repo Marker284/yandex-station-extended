@@ -52,7 +52,8 @@ Amlogic-поколениям (с поправкой на версию ядра; 
 ⚠️ **Кодовые имена Яндекса перекрещены**, ориентируйтесь на SoC/ОС:
 
 - `yandex,station-midi` (DT) = розничная **Станция 2** (Buildroot/AXG) — **не** «Миди»;
-- розничная **Станция Миди** = кодовое имя **Cucumber** (`yandex,cucumber`, A5);
+- розничная **Станция Миди** = кодовое имя **Cucumber** (`yandex,cucumber`, A5).
+  См. [карту штатных интерфейсов Миди](../internals/midi-hardware.md).
 - `yandexstation_2` (Android `ro.product.device`) = розничная **Станция Макс** — **не**
   «Станция 2»;
 - под `yandexstation_2` скрыты **два SKU**: YNDX-0008 (Макс) и YNDX-00052

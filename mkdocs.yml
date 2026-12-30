@@ -214,6 +214,7 @@ nav:
       - JBL Link Portable: devices/jbl-link-portable.md
   - Как это устроено:
       - Архитектура прошивки: internals/architecture.md
+      - Штатные интерфейсы Миди: internals/midi-hardware.md
       - Сеть и порты: internals/network.md
       - Звонки Алисы (порт 5081): internals/calls.md
       - Голосовой тракт Алисы: internals/voice.md
