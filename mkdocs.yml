@@ -104,6 +104,9 @@ markdown_extensions:
   - toc:
       permalink: true
 
+hooks:
+  - contrib/markdown_blocks.py
+
 plugins:
   - search:
       lang:
@@ -128,7 +131,6 @@ plugins:
         platform/gotchas.md: internals/gotchas.md
         platform/toolchain.md: internals/toolchain.md
         start/mini3-117.md: recipes/mini3-117-rollback.md
-
 # страница редактора не в меню
 not_in_nav: |
   /edit.md
