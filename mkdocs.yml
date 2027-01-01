@@ -178,6 +178,7 @@ nav:
       - Своё слово вызова (Мини 2): recipes/wake-word-mini2.md
       - Tailscale на колонке: recipes/tailscale.md
       - Колонка без Яндекса: recipes/standalone.md
+      - СберПортал → Станция Дуо Макс: recipes/sberportal-centaur.md
       - Отключение обновлений (Станция 1): recipes/station1-disable-updates.md
       - Откат на .117 и отключение автообновления (Мини 3): recipes/mini3-117-rollback.md
       - Ограничить метрики (Станция 1): recipes/station1-privacy.md
@@ -212,6 +213,7 @@ nav:
       - Умный хаб (Saturn): devices/yandex-hub.md
       - JBL Link Music: devices/jbl-link-music.md
       - JBL Link Portable: devices/jbl-link-portable.md
+      - СберПортал (Sber): devices/sberportal.md
   - Как это устроено:
       - Архитектура прошивки: internals/architecture.md
       - Сеть и порты: internals/network.md
