@@ -39,6 +39,8 @@
 | [@dextray765](https://github.com/dextray765) | [Мини 2](devices/station-mini2.md#environment): раздел `/tee` и поведение ядра 4.9 на syscall 403 ([#68](https://github.com/Marker284/yandex-station-extended/pull/68)) |
 | [@likas](https://github.com/likas) | [Станция Миди](devices/station-midi.md#factory-6): заводская прошивка factory-6 — отличия, обновления, ADB ([#53](https://github.com/Marker284/yandex-station-extended/pull/53)) |
 
+| [@lyomagit](https://github.com/lyomagit) | [Станция Миди factory-9](devices/station-midi.md#factory-9): полностью офлайн-активация, OAuth/WebSocket, SSH, OTA и unbound; [MidiPult](recipes/midipult.md) на factory-9 |
+
 ## Данные для страниц моделей
 
 | Кто | Что |
